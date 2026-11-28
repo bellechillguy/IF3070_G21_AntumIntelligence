@@ -23,26 +23,20 @@ catatan_dns indeks_google
 
 def read_data(directory=None):
     if directory is None:
-        candidates = [
-            ROOT / 'data' / 'classification',
-            ROOT / 'data' / 'phishing',
-            ROOT / 'data',
-            Path.home() / 'Downloads' / 'Klasifikasi Phishing'
-        ]
-        directory = os.environ.get('PHISHING_DATA_DIR') or next(
-            (p for p in candidates if (p / 'sample_submission.csv').is_file()),
-            candidates[0]
-        )
-    files = [
-        pd.read_csv(Path(directory) / name, dtype={'id': str})
-        for name in ['train.csv', 'test.csv', 'sample_submission.csv']
-    ]
-    train, test, sample = files
+        directory = os.environ.get('PHISHING_DATA_DIR') or ROOT / 'data' / 'raw' / 'phishing_url'
+    directory = Path(directory)
+    train = pd.read_csv(directory / 'train.csv', dtype={'id': str})
+    test = pd.read_csv(directory / 'test.csv', dtype={'id': str})
+    sample_path = directory / 'sample_submission.csv'
+    if sample_path.is_file():
+        sample = pd.read_csv(sample_path, dtype={'id': str})
+    else:
+        sample = test[['id']].assign(target=np.nan)
     if train.drop(columns='target').columns.tolist() != test.columns.tolist():
         raise ValueError('inconsistent train and test schema')
     if list(sample) != ['id', 'target'] or set(train.target.unique()) != {0, 1}:
         raise ValueError('expected phishing competition schema')
-    for frame in files:
+    for frame in (train, test, sample):
         if frame.id.isna().any() or not frame.id.is_unique:
             raise ValueError('missing or duplicate id')
     if set(sample.id) != set(test.id) or set(train.id) & set(test.id):

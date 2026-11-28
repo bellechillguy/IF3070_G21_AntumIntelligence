@@ -4,7 +4,7 @@ Implementasi C4.5 from scratch dengan NumPy untuk klasifikasi phishing berdasark
 
 ## Cara menjalankan
 
-Gunakan Python 3.12. Simpan `train.csv`, `test.csv`, dan `sample_submission.csv` di `data/classification/` atau atur `PHISHING_DATA_DIR`. Dari root repository:
+Gunakan Python 3.12. Loader membaca `train.csv` dan `test.csv` dari `data/raw/phishing_url/`. Gunakan `PHISHING_DATA_DIR` untuk memilih lokasi lain. Submission mengikuti urutan ID pada `test.csv` atau, jika tersedia, pada `sample_submission.csv`. Dari root repository:
 
 ```sh
 python -m pip install numpy==2.3.5 pandas==2.2.3 scikit-learn==1.9.1 matplotlib==3.11.2 ipykernel==7.4.0
