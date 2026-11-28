@@ -38,7 +38,7 @@ class Config:
     smoothing: float = 0.0
     feature_fraction: float = 1.0
     phishing_weight: float = 1.0
-    engineered: bool = False
+    engineered: bool | str = False
     subtree_raising: bool = False
 
     def model(self, threshold=0.5):

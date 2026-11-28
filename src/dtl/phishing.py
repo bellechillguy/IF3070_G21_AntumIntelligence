@@ -54,6 +54,7 @@ def prepare(frame, engineered=False):
     x = frame.drop(columns=['id', 'target'], errors='ignore').copy()
     x[SENTINELS] = x[SENTINELS].replace(-1, np.nan)
     if engineered:
+        original = x.columns.tolist()
         # Fitur turunan URL dan domain mengacu pada Mohammad et al. (2014)
         missing_count = x.isna().sum(axis=1)
         length = x.panjang_url.where(x.panjang_url > 0)
@@ -66,6 +67,10 @@ def prepare(frame, engineered=False):
         x['tautan_eksternal_estimasi'] = x.jumlah_hyperlink * x.rasio_hyperlink_eksternal
         x['tautan_internal_estimasi'] = x.jumlah_hyperlink * x.rasio_hyperlink_internal
         x['jumlah_fitur_kosong'] = missing_count
+        if isinstance(engineered, str):
+            if engineered in original or engineered not in x:
+                raise ValueError(f'Unknown derived feature: {engineered}')
+            x = x[original + [engineered]]
     return x
 
 
