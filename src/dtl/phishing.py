@@ -24,6 +24,7 @@ catatan_dns indeks_google
 def read_data(directory=None):
     if directory is None:
         candidates = [
+            ROOT / 'data' / 'classification',
             ROOT / 'data' / 'phishing',
             ROOT / 'data',
             Path.home() / 'Downloads' / 'Klasifikasi Phishing'
