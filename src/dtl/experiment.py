@@ -1,4 +1,6 @@
 # Jalankan dari root repository: python -m src.dtl.experiment
+from __future__ import annotations
+
 from dataclasses import asdict, dataclass, replace
 import hashlib
 import json
