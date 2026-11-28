@@ -1,8 +1,10 @@
 # DTL C4.5 - Kelompok 21
 
+Implementasi C4.5 from scratch dengan NumPy untuk klasifikasi phishing berdasarkan dataset yg terdiri dari 8.021 data latih, 3.409 data uji, dan 81 fitur.
+
 ## Cara menjalankan
 
-Gunakan Python 3.12. Simpan ketiga CSV Kaggle di `data/phishing/`, atau atur `PHISHING_DATA_DIR` ke folder dataset. Jalankan dari root repository:
+Gunakan Python 3.12. Simpan `train.csv`, `test.csv`, dan `sample_submission.csv` di `data/classification/` atau atur `PHISHING_DATA_DIR`. Dari root repository:
 
 ```sh
 python -m pip install numpy==2.3.5 pandas==2.2.3 scikit-learn==1.9.1 matplotlib==3.11.2 ipykernel==7.4.0
@@ -10,19 +12,17 @@ python -m unittest -v src.dtl.test_c45
 python -m src.dtl.experiment
 ```
 
-Alternatifnya, jalankan [notebook DTL](../../notebook/dtl_phishing.ipynb). Set `ULANGI_EKSPERIMEN = True` untuk mengulang tuning.
+Evaluasi dan visualisasi tersedia di [notebook kelompok](../../notebook/G21_Antum_Intelligence.ipynb).
 
 ## Implementasi
 
-C4.5 dibuat dengan NumPy. Atribut dipilih berdasarkan gain ratio setelah penyaringan information gain. Threshold numerik dicari menggunakan cumulative class weights, sedangkan atribut kategorikal memakai multiway split. Missing values ditangani dengan fractional weights. Pohon dipangkas menggunakan error-based pruning.
+Pemilihan atribut menggunakan gain ratio setelah penyaringan information gain. Threshold numerik dihitung dengan cumulative class weights, sedangkan atribut kategorikal memakai multiway split. Missing values ditangani dengan fractional weights dan pohon dipangkas dengan error-based pruning. ID dan target tidak digunakan sebagai fitur; sentinel `-1` pada kolom tertentu diubah menjadi NaN.
 
-Dataset memiliki 8.021 data latih, 3.409 data uji, dan 81 fitur. Kolom ID dan target tidak digunakan sebagai fitur. Sentinel `-1` pada kolom tertentu diubah menjadi NaN.
+## Hasil eksperimen
 
-## Eksperimen
+Pengujian 60 konfigurasi memakai stratified 3-fold CV (seed 42) dan 1.605 data holdout. Skor seleksi adalah rata-rata ROC-AUC dikurangi 0,1 kali standar deviasi antar-fold.
 
-Sebanyak 60 konfigurasi C4.5 diuji dengan stratified 3-fold cross-validation (seed 42). Sebanyak 1.605 data disisihkan sebagai holdout. Pemilihan model memakai rata-rata ROC-AUC dikurangi 0,1 kali standar deviasi antar-fold.
-
-| Konfigurasi | ROC-AUC validasi |
+| Konfigurasi | ROC-AUC CV |
 |---|---:|
 | Baseline | 0,91428 |
 | + Smoothing 3 | 0,96377 |
@@ -30,9 +30,11 @@ Sebanyak 60 konfigurasi C4.5 diuji dengan stratified 3-fold cross-validation (se
 | + Seleksi 25% fitur | 0,96867 |
 | + Minimum gain 0,01 | 0,96939 |
 
-Smoothing memberi peningkatan terbesar. Feature engineering dan subtree raising tidak dipakai pada model akhir karena menurunkan skor saat dikombinasikan. Pruning tetap aktif dengan confidence factor 0,25, minimum split 2 dan minimum leaf 2.
+Model akhir memakai CF 0,25, minimum split 2, dan minimum leaf 2. Feature engineering dan subtree raising menurunkan skor kombinasi sehingga tidak dipakai.
 
-### Hasil holdout
+Uji tambahan (`python -m src.dtl.feature_study`) membandingkan lima fitur turunan dan kontrol pada seleksi 25%, 50%, dan 100%. Kandidat harus menaikkan rata-rata ROC-AUC dan unggul pada minimal dua fold di setiap seed (42, 73, 101). Tidak ada kandidat yang melewati skor kontrol 0,96939 pada seed 42, sehingga submission tetap sama. Hanya kontrol diuji ulang pada dua seed lainnya. Lihat [hasil uji](../../output/dtl/feature_study/folds.csv) dan [keputusan](../../output/dtl/feature_study/decision.json).
+
+### Holdout
 
 | Model | ROC-AUC | Accuracy | F1 |
 |---|---:|---:|---:|
@@ -40,11 +42,11 @@ Smoothing memberi peningkatan terbesar. Feature engineering dan subtree raising 
 | C4.5 optimized | 0,97009 | 0,92897 | 0,92757 |
 | sklearn (ccp_alpha=0,004) | 0,96317 | 0,91028 | 0,91100 |
 
-Accuracy dan F1 dihitung pada threshold 0,5. Model sklearn menggunakan entropy dan imputasi median.
+Threshold 0,5 untuk accuracy dan F1. Pembanding sklearn memakai entropy dan imputasi median.
 
 ### Cost-sensitive classification
 
-Biaya dihitung dengan `2 * FN + FP`.
+Biaya = `2 * FN + FP`.
 
 | Threshold | FN | FP | Biaya holdout |
 |---|---:|---:|---:|
@@ -52,17 +54,14 @@ Biaya dihitung dengan `2 * FN + FP`.
 | 1/3 | 62 | 58 | 182 |
 | 0,25 | 50 | 70 | 170 |
 
-Threshold 0,25 dipilih berdasarkan validasi. Submission tetap memakai probabilitas kelas 1 untuk ROC-AUC, bukan hasil `predict()`.
+Threshold 0,25 dipilih dari validasi. Submission tetap memakai `predict_proba()` kelas phishing.
 
 ## Output
 
-Model dilatih ulang pada seluruh data latih dan disimpan di `output/models/c45.pkl`. Hasilnya memiliki 335 node, 168 leaf, dan kedalaman 21. Visualisasi membatasi jumlah cabang melalui `top_n` tanpa mengubah pohon.
+Model dilatih pada seluruh data latih (335 node, 168 leaf, kedalaman 21). `top_n` membatasi cabang pada visualisasi tanpa mengubah pohon.
 
-- [Hasil validasi dan ablation](../../output/dtl/validation.csv)
-- [Evaluasi holdout](../../output/dtl/holdout.csv)
-- [Eksperimen biaya](../../output/dtl/cost_thresholds.csv)
-- [Konfigurasi](../../output/dtl/config.json)
-- [Model](../../output/models/c45.pkl), [gambar tree](../../output/dtl/tree.png), dan [submission](../../output/dtl/submission.csv)
+- [Model](../../output/models/c45.pkl), [tree](../../output/dtl/tree.png), [submission](../../output/dtl/submission.csv)
+- [Konfigurasi](../../output/dtl/config.json), [validasi dan ablation](../../output/dtl/validation.csv), [holdout](../../output/dtl/holdout.csv), [biaya](../../output/dtl/cost_thresholds.csv)
 
 ## Referensi
 
