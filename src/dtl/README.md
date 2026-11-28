@@ -2,7 +2,7 @@
 
 ## Cara menjalankan
 
-Gunakan Python 3.12. Simpan ketiga CSV Kaggle di `data/phishing/`, atau atur `PHISHING_DATA_DIR` ke folder dataset. Jalankan dari root repository:
+Gunakan Python 3.12. Simpan ketiga CSV Kaggle di `data/classification/`, atau atur `PHISHING_DATA_DIR` ke folder dataset. Jalankan perintah berikut dari root repositori.
 
 ```sh
 python -m pip install numpy==2.3.5 pandas==2.2.3 scikit-learn==1.9.1 matplotlib==3.11.2 ipykernel==7.4.0
@@ -10,7 +10,7 @@ python -m unittest -v src.dtl.test_c45
 python -m src.dtl.experiment
 ```
 
-Alternatifnya, jalankan [notebook DTL](../../notebook/dtl_phishing.ipynb). Set `ULANGI_EKSPERIMEN = True` untuk mengulang tuning.
+Perintah terakhir menjalankan tuning, melatih ulang model pada seluruh data latih, lalu menulis model dan `output/dtl/submission.csv`. Untuk melihat langkah tuning dan evaluasi beserta visualisasinya, jalankan [notebook kelompok](../../notebook/G21_Antum_Intelligence.ipynb).
 
 ## Implementasi
 
@@ -32,6 +32,14 @@ Sebanyak 60 konfigurasi C4.5 diuji dengan stratified 3-fold cross-validation (se
 
 Smoothing memberi peningkatan terbesar. Feature engineering dan subtree raising tidak dipakai pada model akhir karena menurunkan skor saat dikombinasikan. Pruning tetap aktif dengan confidence factor 0,25, minimum split 2 dan minimum leaf 2.
 
+### Uji fitur turunan satu per satu
+
+Jalankan `python -m src.dtl.feature_study` dari root. Pengujian memakai konfigurasi pada `output/dtl/config.json`. Setiap fitur turunan dibandingkan dengan kontrol pada seleksi 25%, 50%, dan 100%. Kolom `splits_using_feature` menunjukkan jumlah node yang benar-benar memakai fitur tersebut. ROC-AUC dihitung dari probabilitas phishing sebelum threshold.
+
+Pada tiga fold awal, kandidat harus memperbaiki rata-rata ROC-AUC dan menang di sedikitnya dua fold terhadap konfigurasi submission awal. Kandidat dengan rata-rata tertinggi kemudian dibandingkan dengan kontrol pada seed 73 dan 101, memakai data pengembangan yang sama. Pelatihan final kandidat hanya dilakukan jika syarat kenaikan rata-rata dan dua kemenangan per seed juga terpenuhi pada kedua pengulangan. Hasil per fold dan keputusan tersimpan di `output/dtl/feature_study/`.
+
+Pada seed 42, dari 18 kombinasi (kontrol dan lima fitur turunan pada tiga fraksi seleksi), tidak ada kandidat yang melampaui rata-rata ROC-AUC kontrol 0,96939. Karena itu, hanya kontrol yang dievaluasi ulang pada seed 73 dan 101. Eksperimen ini mempertahankan submission yang sudah ada. [Hasil per fold](../../output/dtl/feature_study/folds.csv), [Keputusan](../../output/dtl/feature_study/decision.json)
+
 ### Hasil holdout
 
 | Model | ROC-AUC | Accuracy | F1 |
@@ -42,9 +50,11 @@ Smoothing memberi peningkatan terbesar. Feature engineering dan subtree raising 
 
 Accuracy dan F1 dihitung pada threshold 0,5. Model sklearn menggunakan entropy dan imputasi median.
 
+Pada leaderboard publik Kaggle, submission G21 memperoleh ROC-AUC **0,97637** pada tangkapan layar 28 November 2026. Skor holdout **0,97009** dihitung pada 1.605 baris yang disisihkan dari data latih.
+
 ### Cost-sensitive classification
 
-Biaya dihitung dengan `2 * FN + FP`.
+Biaya dihitung dengan `2 * FN + FP`
 
 | Threshold | FN | FP | Biaya holdout |
 |---|---:|---:|---:|
@@ -52,7 +62,7 @@ Biaya dihitung dengan `2 * FN + FP`.
 | 1/3 | 62 | 58 | 182 |
 | 0,25 | 50 | 70 | 170 |
 
-Threshold 0,25 dipilih berdasarkan validasi. Submission tetap memakai probabilitas kelas 1 untuk ROC-AUC, bukan hasil `predict()`.
+Threshold 0,25 dipilih berdasarkan validasi. Submission memakai kolom probabilitas kelas phishing dari `predict_proba()` untuk menghitung ROC-AUC.
 
 ## Output
 
