@@ -20,6 +20,7 @@ from .phishing import ROOT, SENTINELS, feature_types, prepare, profile, read_dat
 
 SEED = 42
 OUT = ROOT / 'output' / 'dtl'
+SUBMISSION = ROOT / 'output' / 'submission' / 'phishing_url' / 'c45.csv'
 # Ambang teoretis 1/3 untuk probabilitas terkalibrasi (Elkan, 2001)
 THRESHOLDS = (0.2, 0.25, 0.3, 1 / 3, 0.375, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7)
 # Kaggle pake ROC-AUC dari probabilitas phishing
@@ -230,7 +231,7 @@ def run_study(train, out=OUT, primary=PRIMARY):
     return result
 
 
-def final_model(train, test, sample, result, out=OUT, model_path=None):
+def final_model(train, test, sample, result, out=OUT, model_path=None, submission_path=None):
     from matplotlib import pyplot as plt
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -257,7 +258,8 @@ def final_model(train, test, sample, result, out=OUT, model_path=None):
     submission['target'] = sample.id.map(pd.Series(p[:, positive], index=test.id))
     if not submission.target.between(0, 1).all():
         raise ValueError('invalid submission probability or missing ID')
-    path = out / 'submission.csv'
+    path = Path(submission_path) if submission_path else out / 'submission.csv'
+    path.parent.mkdir(parents=True, exist_ok=True)
     submission.to_csv(path, index=False, float_format='%.17g', lineterminator='\n')
     fig = model.visualize_tree(top_n=15, path=out / 'tree.png')
     plt.close(fig)
@@ -269,5 +271,5 @@ if __name__ == '__main__':
     config = run_study(train)
     for name, frame in [('train', train), ('test', test)]:
         profile(frame).to_csv(OUT/f'profile_{name}.csv')
-    tree, digest = final_model(train, test, sample, config)
+    tree, digest = final_model(train, test, sample, config, submission_path=SUBMISSION)
     print(config, tree.tree_size(), digest)

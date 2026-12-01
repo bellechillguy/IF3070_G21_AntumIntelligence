@@ -60,7 +60,7 @@ Threshold 0,25 dipilih dari validasi. Submission tetap memakai `predict_proba()`
 
 Model dilatih pada seluruh data latih (335 node, 168 leaf, kedalaman 21). `top_n` membatasi cabang pada visualisasi tanpa mengubah pohon.
 
-- [Model](../../output/models/c45.pkl), [tree](../../output/dtl/tree.png), [submission](../../output/dtl/submission.csv)
+- [Model](../../output/models/c45.pkl), [tree](../../output/dtl/tree.png), [submission](../../output/submission/phishing_url/c45.csv)
 - [Konfigurasi](../../output/dtl/config.json), [validasi dan ablation](../../output/dtl/validation.csv), [holdout](../../output/dtl/holdout.csv), [biaya](../../output/dtl/cost_thresholds.csv)
 
 ## Referensi
