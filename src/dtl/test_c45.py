@@ -2,6 +2,7 @@ import math
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -16,6 +17,34 @@ from src.dtl.c45 import (
 
 
 class TestC45(unittest.TestCase):
+    def test_reuse_completed_study(self):
+        import pandas as pd
+        from src.dtl import experiment
+
+        train = pd.DataFrame({'id': ['a', 'b'], 'x': [1, 2], 'target': [0, 1]})
+
+        def write_results(frame, directory, primary):
+            for name in experiment.STUDY_FILES:
+                (directory / name).write_text('{}' if name == 'config.json' else 'value\n1\n')
+            return {}
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            experiment, '_fit_study', side_effect=write_results
+        ) as fit:
+            out = Path(tmp)
+            experiment.run_study(train, out, reuse=True)
+            experiment.run_study(train.copy(), out, reuse=True)
+            self.assertEqual(fit.call_count, 1)
+
+            train.loc[0, 'x'] = 9
+            experiment.run_study(train, out, reuse=True)
+            self.assertEqual(fit.call_count, 2)
+            (out / 'holdout.csv').write_text('value\n0\n')
+            experiment.run_study(train, out, reuse=True)
+            self.assertEqual(fit.call_count, 3)
+            experiment.run_study(train, out, reuse=False)
+            self.assertEqual(fit.call_count, 4)
+
     def test_entropy_gain_and_missing_outcome(self):
         counts = np.array([[3, 1], [0, 2]])
         h = -(0.75 * math.log2(0.75) + 0.25 * math.log2(0.25))

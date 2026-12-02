@@ -12,7 +12,7 @@ python -m unittest -v src.dtl.test_c45
 python -m src.dtl.experiment
 ```
 
-Evaluasi dan visualisasi tersedia di [notebook kelompok](../../notebook/G21_Antum_Intelligence.ipynb).
+Di [notebook klasifikasi](../../notebook/klasifikasi/G21_Antum_Intelligence.ipynb), biarkan `ULANG_TUNING_C45 = False` untuk memakai hasil tuning yang masih cocok. Pilih `True` kalau ingin menjalankan semua fold lagi. Sel **Model final C4.5** di bagian **Kaggle Submission** menyimpan model, gambar pohon, dan `output/submission/phishing_url/c45.csv`.
 
 ## Implementasi
 

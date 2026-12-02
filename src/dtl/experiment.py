@@ -5,10 +5,12 @@ from dataclasses import asdict, dataclass, replace
 import hashlib
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import numpy as np
 import pandas as pd
+import sklearn
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import average_precision_score, log_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold, train_test_split
@@ -103,11 +105,54 @@ def split_indices(y):
     return dev, holdout, folds
 
 
-def run_study(train, out=OUT, primary=PRIMARY):
+STUDY_FILES = ('config.json', 'validation.csv', 'folds.csv', 'holdout.csv',
+               'cost_thresholds.csv', 'split.csv')
+
+
+def _study_key(train, primary):
+    settings = (primary, SEED, THRESHOLDS, list(train.columns), list(map(str, train.dtypes)),
+                np.__version__, pd.__version__, sklearn.__version__)
+    digest = hashlib.sha256(json.dumps(settings).encode())
+    digest.update(pd.util.hash_pandas_object(train, index=True).to_numpy().tobytes())
+    for name in ('experiment.py', 'c45.py', 'phishing.py'):
+        digest.update(Path(__file__).with_name(name).read_bytes())
+    return digest.hexdigest()
+
+
+def _file_hashes(directory):
+    return {name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+            for name in STUDY_FILES}
+
+
+def run_study(train, out=OUT, primary=PRIMARY, *, reuse=False):
     if primary not in ('log_loss', 'roc_auc', 'average_precision'):
         raise ValueError('unsupported probability metric')
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    key = _study_key(train, primary)
+    manifest = out / 'study_manifest.json'
+    if reuse and manifest.is_file():
+        try:
+            saved = json.loads(manifest.read_text())
+            if saved['key'] == key and saved['files'] == _file_hashes(out):
+                print('Memakai hasil tuning C4.5 yang tersimpan.')
+                return json.loads((out / 'config.json').read_text())
+        except (FileNotFoundError, ValueError, KeyError, TypeError):
+            pass
+
+    print('Menjalankan tuning C4.5.')
+    # Tulis hasil setelah semua fold selesai agar run yang terputus bisa diulang
+    with TemporaryDirectory(dir=out) as temp:
+        work = Path(temp)
+        result = _fit_study(train, work, primary)
+        (work / manifest.name).write_text(json.dumps(
+            {'key': key, 'files': _file_hashes(work)}, indent=2) + '\n')
+        for name in (*STUDY_FILES, manifest.name):
+            (work / name).replace(out / name)
+    return result
+
+
+def _fit_study(train, out, primary):
     y = train.target.to_numpy()
     dev, holdout, folds = split_indices(y)
     matrices = {mode: prepare(train, mode) for mode in [False, True]}
