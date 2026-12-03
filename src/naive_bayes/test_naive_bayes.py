@@ -1,6 +1,7 @@
 """
 Unit test Naive Bayes from scratch dan utilitas save/load.
-Jalankan dari root repository:  python -m pytest tests -q   (atau: python tests/test_naive_bayes.py)
+Jalankan dari root repository:  python3 -m pytest src/naive_bayes/test_naive_bayes.py -q
+atau: python3 src/naive_bayes/test_naive_bayes.py
 """
 import os
 import sys
@@ -9,7 +10,7 @@ import tempfile
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from src.naive_bayes import CategoricalNaiveBayes, GaussianNaiveBayes, NaiveBayes  # noqa: E402
 from src.utils.model_io import BaseModel, load_model, save_model  # noqa: E402
