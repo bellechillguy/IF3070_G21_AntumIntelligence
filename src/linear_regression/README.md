@@ -35,25 +35,32 @@ Cost tanpa regularisasi adalah `1/(2n) · SSE`. Penalti L1 menambahkan `alpha ·
 - **`solver='gd'`**: batch gradient descent dengan learning rate default `1/L` (L adalah eigenvalue terbesar matriks Gram `XᵀX/n`, ditambah `alpha` untuk L2). Untuk L1 dipakai langkah soft-thresholding. Iterasi berhenti saat perubahan bobot terbesar di bawah `tol`.
 - **`solver='normal'`**: normal equation sebagai pembanding (tanpa penalti atau dengan L2).
 
-Fitur numerik diimputasi median dan distandarisasi, sedangkan fitur kategorikal diimputasi modus dan di-one-hot. Semua transformasi di-fit hanya pada data latih. Model disimpan bersama preprocessor dengan `save_model` dari `src/utils/model_io.py`.
+Preprocessing (di-fit ulang di setiap fold dan hanya pada data latih):
+
+1. Kolom uang (`nilai_pasar`, `gaji`, `klausul_pelepasan`) di-log1p, dan posisi kiri/kanan digabung (mis. Bek Kanan dan Bek Kiri menjadi Bek Sayap).
+2. Nilai numerik yang hilang diimputasi dengan `IterativeImputer`. `posisi_utama` yang kosong diganti peluang tiap posisi dari `LogisticRegression` berbasis atribut skill.
+3. Ditambahkan suku polinomial (usia, potensi, reaksi, kolom uang), indikator missing, one-hot `kaki_dominan` dan `tipe_badan`, serta interaksi skill × posisi.
+4. Semua fitur distandarisasi lalu direduksi dengan PCA (komponen dengan varians hampir nol dibuang), sehingga menghasilkan 375 fitur.
+
+Model disimpan bersama state preprocessing dengan `save_model` dari `src/utils/model_io.py`.
 
 ## Hasil eksperimen
 
-Penalti dan `alpha ∈ {0,0001; 0,001; 0,01; 0,1}` dipilih dengan 5-fold CV berdasarkan RMSE terkecil. Konfigurasi terbaik adalah L2 dengan `alpha = 0,001` (RMSE CV 1,71129).
+Penalti dan `alpha ∈ {0,0001; 0,001; 0,01; 0,1}` dipilih dengan 5-fold CV berdasarkan RMSE terkecil. Konfigurasi terbaik adalah L1 dengan `alpha = 0,0001` (RMSE CV 0,41003). Preprocessing baru menurunkan RMSE CV dari 1,7115 (imputasi median + one-hot saja) menjadi 0,4100.
 
 ### Validasi
 
 | Model | MAE | RMSE | R² |
 |---|---:|---:|---:|
-| From scratch, tanpa regularisasi (GD) | 1,32210 | 1,69646 | 0,94102 |
-| From scratch, tanpa regularisasi (normal equation) | 1,32209 | 1,69646 | 0,94102 |
-| From scratch, L1 (GD) | 1,32211 | 1,69646 | 0,94102 |
-| From scratch, L2 (GD) | 1,32217 | 1,69607 | 0,94105 |
-| scikit-learn `LinearRegression` | 1,32209 | 1,69646 | 0,94102 |
-| scikit-learn `Lasso` | 1,32211 | 1,69645 | 0,94102 |
-| scikit-learn `Ridge` | 1,32216 | 1,69607 | 0,94105 |
+| From scratch, tanpa regularisasi (GD) | 0,32428 | 0,40830 | 0,99658 |
+| From scratch, tanpa regularisasi (normal equation) | 0,32428 | 0,40830 | 0,99658 |
+| From scratch, L1 (GD) | 0,32424 | 0,40827 | 0,99658 |
+| From scratch, L2 (GD) | 0,32426 | 0,40828 | 0,99658 |
+| scikit-learn `LinearRegression` | 0,32428 | 0,40830 | 0,99658 |
+| scikit-learn `Lasso` | 0,32424 | 0,40827 | 0,99658 |
+| scikit-learn `Ridge` | 0,32426 | 0,40828 | 0,99658 |
 
-Selisih prediksi terbesar antara from scratch dan scikit-learn di bawah 0,007 poin rating. Plot predicted vs actual dan residual ada di notebook.
+Selisih prediksi terbesar antara from scratch dan scikit-learn di bawah 3 × 10⁻¹³ poin rating. Plot predicted vs actual dan residual ada di notebook.
 
 ## Output
 
@@ -64,3 +71,5 @@ Model final dilatih pada seluruh data latih.
 ## Referensi
 
 - Beck, A., & Teboulle, M. (2009). [A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems](https://doi.org/10.1137/080716542). *SIAM Journal on Imaging Sciences*, 2(1), 183–202.
+- Pedregosa, F., et al. (2011). [Scikit-learn: Machine Learning in Python](https://jmlr.org/papers/v12/pedregosa11a.html). *Journal of Machine Learning Research*, 12, 2825–2830.
+- Scikit-learn Developers. [Imputation of Missing Values](https://scikit-learn.org/stable/modules/impute.html) (`IterativeImputer`). *Scikit-learn User Guide*.
