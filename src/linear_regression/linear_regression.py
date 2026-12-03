@@ -1,6 +1,3 @@
-import pickle
-from pathlib import Path
-
 import numpy as np
 
 
@@ -69,14 +66,3 @@ def linreg_gradient_descent(X, y, l1, l2, learning_rate, max_iter, tol):
 
 def linreg_predict(X, coef, intercept):
     return np.asarray(X, dtype=float) @ coef + intercept
-
-
-def linreg_save(path, model):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(pickle.dumps(model))
-
-
-# Hanya muat file pickle yang dipercaya
-def linreg_load(path):
-    return pickle.loads(Path(path).read_bytes())

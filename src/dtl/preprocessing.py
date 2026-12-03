@@ -71,14 +71,3 @@ def prepare(frame, engineered=False):
 def feature_types(x):
     return ['categorical' if col in NOMINAL else 'numerical' for col in x]
 
-
-def profile(frame):
-    x = frame.drop(columns=['id', 'target'], errors='ignore')
-    result = x.describe().T.rename(columns={'50%': 'median'})
-    result['dtype_csv'] = x.dtypes.astype(str)
-    result['tree_type'] = feature_types(x)
-    result['unique'] = x.nunique()
-    result['null_csv'] = x.isna().sum()
-    result['sentinel_minus_one'] = 0
-    result.loc[SENTINELS, 'sentinel_minus_one'] = x[SENTINELS].eq(-1).sum()
-    return result

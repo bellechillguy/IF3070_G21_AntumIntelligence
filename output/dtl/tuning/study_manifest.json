@@ -1,0 +1,8 @@
+{
+  "key": "afa7c47bef3d13cf03f9f060be12d93ffe6ad8570e457aa80a4091ac6e667a27",
+  "files": {
+    "config.json": "3e99a9dc4f9af8203077e54f333d0f8721550c52de3d9fb1dc5216eb0ab530f0",
+    "validation.csv": "d3d63c5592724d38e8f08bdbd620e465ddfa8ccd8bfe91d101e1646d8edf604c",
+    "holdout.csv": "665606108ebb73d59926c965021f5dd8a5442988abbf3fd3d14834b0dad0e1cb"
+  }
+}

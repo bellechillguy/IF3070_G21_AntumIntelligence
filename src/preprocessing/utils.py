@@ -42,7 +42,7 @@ def task_paths(task_name: str, project_root: str | Path | None = None) -> dict:
         'project_root': root,
         'raw': root / 'data' / 'raw' / task_name,
         'processed': root / 'data' / 'processed' / task_name,
-        'evaluation': root / 'output' / 'evaluation',
+        'evaluation': root / 'output' / 'preprocessing',
     }
 
 
@@ -123,15 +123,6 @@ def data_quality_report(train: pd.DataFrame, test: pd.DataFrame,
 # EDA helpers
 # --------------------------------------------------------------------------- #
 
-def plot_target_distribution(series: pd.Series, title: str = 'Target distribution'):
-    ax = series.value_counts(dropna=False).sort_index().plot.bar(rot=0)
-    ax.set(title=title, xlabel='Target', ylabel='Rows')
-    plt.tight_layout()
-    plt.show()
-    show(series.value_counts(normalize=True, dropna=False).rename('proportion').to_frame())
-    return ax
-
-
 def plot_numeric_target(series: pd.Series, bins: int = 30,
                         title: str = 'Target distribution'):
     ax = series.hist(bins=bins, figsize=(8, 4))
@@ -157,19 +148,6 @@ def describe_categories(frame: pd.DataFrame, columns, n: int = 12) -> None:
         if col in frame.columns:
             print(f'\n{col}: {frame[col].nunique(dropna=False)} unique values')
             show(frame[col].value_counts(dropna=False).head(n).to_frame('jumlah'))
-
-
-def compare_numeric_by_target(frame: pd.DataFrame, numeric_columns,
-                              target: str = 'target', top: int = 20) -> pd.DataFrame:
-    columns = [c for c in numeric_columns if c in frame.columns and c != target]
-    if not columns:
-        return pd.DataFrame()
-    means = frame.groupby(target)[columns].mean().T
-    show(means.head(top))
-    means.head(top).plot(kind='bar', figsize=(14, 5))
-    plt.tight_layout()
-    plt.show()
-    return means
 
 
 def plot_correlation_heatmap(frame: pd.DataFrame, target: str | None = None,
@@ -240,18 +218,6 @@ def median_impute(X_train: pd.DataFrame, X_test: pd.DataFrame) -> tuple:
     print('Imputed missing values:',
           int(X_train.isna().sum().sum()), int(X_test.isna().sum().sum()))
     return train_clean, test_clean, imputer
-
-
-def standard_scale(X_train: pd.DataFrame, X_test: pd.DataFrame) -> tuple:
-    """Fit a standard scaler on training rows only."""
-    scaler = StandardScaler()
-    train_scaled = pd.DataFrame(
-        scaler.fit_transform(X_train), columns=X_train.columns, index=X_train.index
-    )
-    test_scaled = pd.DataFrame(
-        scaler.transform(X_test), columns=X_test.columns, index=X_test.index
-    )
-    return train_scaled, test_scaled, scaler
 
 
 def build_column_transformer(numeric_features, categorical_features):

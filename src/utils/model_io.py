@@ -10,7 +10,9 @@ from typing import Any, Optional, Type, TypeVar
 import numpy as np
 
 FORMAT_VERSION = 1
-_ALLOWED_MODULE_PREFIXES = ("src.",)
+# JSON hanya boleh merekonstruksi class dari package berikut (tanpa menjalankan kode)
+_ALLOWED_MODULE_PREFIXES = ("src.", "sklearn.", "numpy.")
+_ALLOWED_BUILTIN_TYPES = {"int", "float", "str", "bool", "object"}
 T = TypeVar("T", bound="BaseModel")
 
 
@@ -27,6 +29,14 @@ def _encode(obj: Any) -> Any:
         return obj
     if isinstance(obj, np.generic):  # np.float64, np.int64, np.bool_, ...
         return _encode(obj.item())
+    if isinstance(obj, np.dtype):
+        return {"__dtype__": str(obj)}
+    if isinstance(obj, type):
+        return {"__type__": f"{obj.__module__}.{obj.__qualname__}"}
+    if isinstance(obj, slice):
+        return {"__slice__": [_encode(obj.start), _encode(obj.stop), _encode(obj.step)]}
+    if isinstance(obj, np.random.RandomState):
+        return {"__random_state__": _encode(obj.get_state())}
     if isinstance(obj, np.ndarray):
         if obj.dtype == object:
             return {"__ndarray_obj__": [_encode(v) for v in obj.ravel().tolist()],
@@ -38,6 +48,10 @@ def _encode(obj: Any) -> Any:
             return {"__ndarray__": data, "dtype": str(obj.dtype),
                     "shape": list(obj.shape), "flat": True}
         return {"__ndarray__": data, "dtype": str(obj.dtype), "shape": list(obj.shape)}
+    if isinstance(obj, tuple) and hasattr(obj, "_fields"):  # namedtuple
+        cls = type(obj)
+        return {"__namedtuple__": f"{cls.__module__}.{cls.__qualname__}",
+                "values": [_encode(v) for v in obj]}
     if isinstance(obj, tuple):
         return {"__tuple__": [_encode(v) for v in obj]}
     if isinstance(obj, list):
@@ -56,12 +70,16 @@ def _encode(obj: Any) -> Any:
 
 def _import_class(path: str):
     module_name, _, cls_name = path.rpartition(".")
-    if not module_name.startswith(_ALLOWED_MODULE_PREFIXES):
+    allowed = (module_name.startswith(_ALLOWED_MODULE_PREFIXES) or module_name == "numpy"
+               or (module_name == "builtins" and cls_name in _ALLOWED_BUILTIN_TYPES))
+    if not allowed:
         raise ValueError(f"Class '{path}' di luar package yang diizinkan {_ALLOWED_MODULE_PREFIXES}")
     module = importlib.import_module(module_name)
     obj = module
     for part in cls_name.split("."):
         obj = getattr(obj, part)
+    if not isinstance(obj, type):
+        raise ValueError(f"'{path}' bukan class")
     return obj
 
 
@@ -82,6 +100,18 @@ def _decode(obj: Any) -> Any:
         arr = np.empty(len(obj["__ndarray_obj__"]), dtype=object)
         arr[:] = [_decode(v) for v in obj["__ndarray_obj__"]]
         return arr.reshape(obj["shape"])
+    if "__dtype__" in obj:
+        return np.dtype(obj["__dtype__"])
+    if "__type__" in obj:
+        return _import_class(obj["__type__"])
+    if "__slice__" in obj:
+        return slice(*_decode(obj["__slice__"]))
+    if "__random_state__" in obj:
+        state = np.random.RandomState()
+        state.set_state(_decode(obj["__random_state__"]))
+        return state
+    if "__namedtuple__" in obj:
+        return _import_class(obj["__namedtuple__"])(*_decode(obj["values"]))
     if "__tuple__" in obj:
         return tuple(_decode(v) for v in obj["__tuple__"])
     if "__dict__" in obj:

@@ -1,5 +1,4 @@
 import numpy as np
-import pickle
 
 class KNNClassifier:
     def __init__(self, k=5, metric="euclidean", p=2):

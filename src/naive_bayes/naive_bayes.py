@@ -38,6 +38,8 @@ def _logsumexp(a: np.ndarray, axis: int = 1) -> np.ndarray:
     return (m + np.log(np.sum(np.exp(a - m), axis=axis, keepdims=True))).squeeze(axis)
 
 
+# Naive Bayes classifier v_NB = argmax_j P(v_j) * prod_i P(a_i | v_j) beserta estimasi
+# P(a_i | v_j) dengan Laplace smoothing mengacu pada salindia Bayes Net (Maulidevi, 2024)
 class NaiveBayes(BaseModel):
     def __init__(self,
                  categorical_features: Union[str, Sequence, None] = "auto",
@@ -56,13 +58,6 @@ class NaiveBayes(BaseModel):
         return {"categorical_features": self.categorical_features, "alpha": self.alpha,
                 "var_smoothing": self.var_smoothing, "max_categories": self.max_categories,
                 "priors": self.priors}
-
-    def set_params(self, **params) -> "NaiveBayes":
-        for k, v in params.items():
-            if k not in self.get_params():
-                raise ValueError(f"Parameter tidak dikenal: {k}")
-            setattr(self, k, v)
-        return self
 
     def __repr__(self) -> str:
         args = ", ".join(f"{k}={v!r}" for k, v in self.get_params().items())
@@ -227,6 +222,7 @@ class NaiveBayes(BaseModel):
         return float(np.mean(self.predict(X) == np.asarray(y).ravel()))
 
     # -------------------------------------------------------- cost-sensitive
+    # Pilih kelas dengan biaya harapan minimum sum_i P(i | x) * C(i, j) (Elkan, 2001)
     def predict_cost_sensitive(self, X: ArrayLike, cost_matrix: ArrayLike) -> np.ndarray:
         C = np.asarray(cost_matrix, dtype=float)
         k = len(self.classes_)
@@ -238,26 +234,11 @@ class NaiveBayes(BaseModel):
     def predict_with_threshold(self, X: ArrayLike, threshold: float = 0.5,
                                positive_class=1) -> np.ndarray:
         """Khusus biner: prediksi positif jika P(positive | x) >= threshold."""
+        # Threshold optimal C_FP / (C_FP + C_FN) untuk probabilitas terkalibrasi (Elkan, 2001)
         pos = int(np.flatnonzero(self.classes_ == positive_class)[0])
         neg = 1 - pos
         p = self.predict_proba(X)[:, pos]
         return np.where(p >= threshold, self.classes_[pos], self.classes_[neg])
-
-    # ------------------------------------------------------------- introspeksi
-    def feature_summary(self) -> List[Dict]:
-        """Ringkasan parameter yang dipelajari untuk tiap fitur (untuk laporan / visualisasi)."""
-        self._check_fitted()
-        names = self.feature_names_in_ or [f"x{j}" for j in range(self.n_features_in_)]
-        out = []
-        for k, j in enumerate(self.cat_idx_):
-            out.append({"feature": names[j], "type": "categorical",
-                        "categories": self.categories_[k].tolist(),
-                        "prob": np.exp(self.feature_log_prob_[k]).round(4).tolist()})
-        for k, j in enumerate(self.num_idx_):
-            out.append({"feature": names[j], "type": "gaussian",
-                        "mean": self.theta_[:, k].round(4).tolist(),
-                        "var": self.var_[:, k].round(4).tolist()})
-        return out
 
 
 class GaussianNaiveBayes(NaiveBayes):

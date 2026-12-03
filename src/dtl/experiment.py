@@ -17,12 +17,13 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.tree import DecisionTreeClassifier
 
 from .c45 import C45
-from .phishing import ROOT, SENTINELS, feature_types, prepare, profile, read_data
+from .preprocessing import ROOT, SENTINELS, feature_types, prepare, read_data
 
 
 SEED = 42
 OUT = ROOT / 'output' / 'dtl'
-SUBMISSION = ROOT / 'output' / 'submission' / 'phishing_url' / 'c45.csv'
+TUNING = OUT / 'tuning'
+SUBMISSION = OUT / 'submission.csv'
 FP_COST = 1
 FN_COST = 2
 # Ambang teoretis untuk probabilitas terkalibrasi (Elkan, 2001)
@@ -108,8 +109,7 @@ def split_indices(y):
     return dev, holdout, folds
 
 
-STUDY_FILES = ('config.json', 'validation.csv', 'folds.csv', 'holdout.csv',
-               'cost_thresholds.csv', 'split.csv')
+STUDY_FILES = ('config.json', 'validation.csv', 'holdout.csv')
 
 
 def _study_key(train, primary):
@@ -117,7 +117,7 @@ def _study_key(train, primary):
                 np.__version__, pd.__version__, sklearn.__version__)
     digest = hashlib.sha256(json.dumps(settings).encode())
     digest.update(pd.util.hash_pandas_object(train, index=True).to_numpy().tobytes())
-    for name in ('experiment.py', 'c45.py', 'phishing.py'):
+    for name in ('experiment.py', 'c45.py', 'preprocessing.py'):
         digest.update(Path(__file__).with_name(name).read_bytes())
     return digest.hexdigest()
 
@@ -127,7 +127,7 @@ def _file_hashes(directory):
             for name in STUDY_FILES}
 
 
-def run_study(train, out=OUT, primary=PRIMARY, *, reuse=False):
+def run_study(train, out=TUNING, primary=PRIMARY, *, reuse=False):
     if primary not in ('log_loss', 'roc_auc', 'average_precision'):
         raise ValueError('unsupported probability metric')
     out = Path(out)
@@ -160,7 +160,7 @@ def _fit_study(train, out, primary):
     dev, holdout, folds = split_indices(y)
     matrices = {mode: prepare(train, mode) for mode in [False, True]}
     base = Config()
-    rows, fold_rows, cost_rows = [], [], []
+    rows = []
     cache = {}
 
     def evaluate(cfg, phase, change, alpha=None):
@@ -169,13 +169,11 @@ def _fit_study(train, out, primary):
             x = matrices[cfg.engineered]
             scores = []
             oof = np.full(len(y), np.nan)
-            key_name = json.dumps(asdict(cfg), sort_keys=True)
-            for fold, (fit, val) in enumerate(folds, start=1):
+            for fit, val in folds:
                 p, stats = fit_predict(cfg, x.iloc[fit], y[fit], x.iloc[val], alpha)
                 oof[val] = p
                 values = dict(**metrics(y[val], p), **stats)
                 scores.append(values)
-                fold_rows.append(dict(config=key_name, alpha=alpha, fold=fold, **values))
             means = pd.DataFrame(scores).mean().to_dict()
             sd = float(np.std([score[primary] for score in scores]))
             sign = 1 if primary == 'log_loss' else -1
@@ -184,7 +182,6 @@ def _fit_study(train, out, primary):
             threshold_costs = []
             for threshold in THRESHOLDS:
                 result = classification(y[dev], oof[dev], threshold)
-                cost_rows.append(dict(config=key_name, alpha=alpha, threshold=threshold, **result))
                 threshold_costs.append((result['cost'], abs(threshold - BAYES_THRESHOLD), threshold))
             best_t = min(threshold_costs)[2]
             cache[key] = dict(**means, metric_sd=sd, selection_score=rank, cost_threshold=best_t)
@@ -266,13 +263,7 @@ def _fit_study(train, out, primary):
             hold.append(dict(model=name, threshold=t, **metrics(y[holdout], p, t), **stats))
 
     pd.DataFrame(rows).to_csv(out / 'validation.csv', index=False)
-    pd.DataFrame(fold_rows).to_csv(out / 'folds.csv', index=False)
-    pd.DataFrame(cost_rows).to_csv(out / 'cost_thresholds.csv', index=False)
     pd.DataFrame(hold).to_csv(out / 'holdout.csv', index=False)
-    assignments = pd.DataFrame({'id': train.id, 'partition': 'holdout'})
-    for i, (_, v) in enumerate(folds, 1):
-        assignments.loc[assignments.index[v], 'partition'] = f'cv_{i}'
-    assignments.to_csv(out / 'split.csv', index=False)
     result = dict(config=asdict(best), decision_threshold=threshold, ccp_alpha=alpha,
                   seed=SEED, primary_metric=primary)
     (out / 'config.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -283,7 +274,7 @@ def final_model(train, test, sample, result, out=OUT, model_path=None, submissio
     from matplotlib import pyplot as plt
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    model_path = Path(model_path) if model_path else ROOT / 'output' / 'models' / 'c45.pkl'
+    model_path = Path(model_path) if model_path else out / 'model.pkl'
     model_path.parent.mkdir(parents=True, exist_ok=True)
     cfg = Config(**result['config'])
     train_x = prepare(train, cfg.engineered)
@@ -296,10 +287,12 @@ def final_model(train, test, sample, result, out=OUT, model_path=None, submissio
         version=1
     )
     model.save(model_path)
+    model.save(model_path.with_suffix('.json'))
     loaded = C45.load(model_path)
     x_test = prepare(test, loaded.preprocessing_['engineered'])
     p = loaded.predict_proba(x_test)
     np.testing.assert_array_equal(p, model.predict_proba(x_test))
+    np.testing.assert_array_equal(p, C45.load(model_path.with_suffix('.json')).predict_proba(x_test))
     np.testing.assert_allclose(p.sum(axis=1), 1)
     positive = list(loaded.classes_).index(1)
     submission = sample.copy()
@@ -317,7 +310,5 @@ def final_model(train, test, sample, result, out=OUT, model_path=None, submissio
 if __name__ == '__main__':
     train, test, sample = read_data()
     config = run_study(train)
-    for name, frame in [('train', train), ('test', test)]:
-        profile(frame).to_csv(OUT/f'profile_{name}.csv')
     tree, digest = final_model(train, test, sample, config, submission_path=SUBMISSION)
     print(config, tree.tree_size(), digest)

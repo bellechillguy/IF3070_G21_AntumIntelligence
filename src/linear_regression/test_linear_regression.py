@@ -5,9 +5,8 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import Lasso, LinearRegression, Ridge
 
-from src.linear_regression.linear_regression import (
-    linreg_fit, linreg_load, linreg_predict, linreg_save,
-)
+from src.linear_regression.linear_regression import linreg_fit, linreg_predict
+from src.utils.model_io import load_model, save_model
 
 
 class LinearRegressionTest(unittest.TestCase):
@@ -48,8 +47,8 @@ class LinearRegressionTest(unittest.TestCase):
         model = linreg_fit(self.X, self.y)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'models' / 'linreg.pkl'
-            linreg_save(path, model)
-            restored = linreg_load(path)
+            save_model(model, path)
+            restored = load_model(path)
         np.testing.assert_array_equal(linreg_predict(self.X, *restored),
                                       linreg_predict(self.X, *model))
 

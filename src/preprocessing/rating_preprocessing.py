@@ -1,7 +1,7 @@
 """Reusable preprocessing pipeline for the player rating dataset.
 
 The functions below mirror the steps in
-``notebooks/player_rating/01_EDA_Preprocessing.ipynb``.  A final notebook only
+``notebook/regresi/G21_Antum_Intelligence.ipynb``.  A final notebook only
 needs to import and call them, e.g.::
 
     import sys
@@ -223,37 +223,3 @@ def save_evaluation(scores, cv_results, val_metrics, project_root=None) -> None:
         'rating_feature_selection_cv.csv': (cv_results, False),
         'rating_validation_metrics.csv': (metrics_frame, True),
     })
-
-
-def run_preprocessing(project_root=None, include_eda: bool = True,
-                      save: bool = True) -> dict:
-    """Run the complete notebook workflow and return every produced object."""
-    train_raw, test_raw, train, test = load_data(project_root)
-    validate_target(train, test)
-    describe(train, test)
-    quality, numeric, categorical = data_quality(train, test)
-    binned_means = run_eda(train, numeric, categorical) if include_eda else None
-
-    (X_train_ready, X_test_ready, y_train, id_train, id_test,
-     preprocessor, numeric, categorical) = clean(train, test)
-    scores = feature_scores(X_train_ready, y_train)
-    cv = select_features_cv(train, numeric, categorical)
-
-    if save:
-        save_processed(id_train, id_test, y_train, X_train_ready,
-                       X_test_ready, project_root)
-        save_evaluation(scores, cv['cv_results'], cv['val_metrics'], project_root)
-
-    return {
-        'train_raw': train_raw, 'test_raw': test_raw,
-        'train': train, 'test': test,
-        'quality': quality, 'numeric_columns': numeric,
-        'categorical_columns': categorical,
-        'binned_means': binned_means,
-        'X_train_ready': X_train_ready, 'X_test_ready': X_test_ready,
-        'y_train': y_train, 'id_train': id_train, 'id_test': id_test,
-        'preprocessor': preprocessor, 'feature_scores': scores,
-        'cv_results': cv['cv_results'], 'best_k': cv['best_k'],
-        'val_metrics': cv['val_metrics'], 'final_pipeline': cv['final_pipeline'],
-        'selected_features': cv['selected_features'],
-    }

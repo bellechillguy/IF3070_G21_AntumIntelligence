@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
-import pickle
-from pathlib import Path
 from statistics import NormalDist
 
 import numpy as np
+
+from src.utils.model_io import BaseModel
 
 
 EPS = 1e-12
@@ -58,7 +58,7 @@ def _missing(value):
     return value is None or value != value or value == ''
 
 
-class C45:
+class C45(BaseModel):
     def __init__(self, max_depth=None, min_samples_split=2, confidence_factor=0.25,
                  min_samples_leaf=2, min_information_gain=0.0, pruning=True,
                  mdl_correction=False, smoothing=0.0, class_weight=None,
@@ -366,17 +366,6 @@ class C45:
             queue.extend((child, level + 1) for child in node.children.values())
         return len(queue), leaves, depth
 
-    def save(self, path):
-        Path(path).write_bytes(pickle.dumps(self, protocol=4))
-
-    @classmethod
-    def load(cls, path):
-        with open(path, 'rb') as file:
-            model = pickle.load(file)
-        if not isinstance(model, cls):
-            raise ValueError('expected a saved C45')
-        return model
-
     def visualize_tree(self, feature_names=None, top_n=15, path=None):
-        from .visualize import draw_tree
+        from .visualization import draw_tree
         return draw_tree(self, feature_names, top_n, path)
