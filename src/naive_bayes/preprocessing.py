@@ -116,7 +116,8 @@ def cross_val_score(make_model: Callable, X: pd.DataFrame, y: Sequence,
 def forward_feature_selection(make_model: Callable, X: pd.DataFrame, y: Sequence,
                               n_splits: int = 5, random_state: int = 42,
                               tol: float = 1e-4, max_features: Optional[int] = None,
-                              scoring="accuracy", verbose: bool = False) -> tuple[List[str], List[Dict]]:
+                              scoring="accuracy", verbose: bool = False,
+                              score_subset: Optional[Callable] = None) -> tuple[List[str], List[Dict]]:
     folds = stratified_kfold_indices(y, n_splits, random_state)
     remaining = list(X.columns)
     selected: List[str] = []
@@ -124,8 +125,14 @@ def forward_feature_selection(make_model: Callable, X: pd.DataFrame, y: Sequence
     best = -np.inf
     limit = max_features or len(remaining)
     while remaining and len(selected) < limit:
-        scores = [(cross_val_score(make_model, X[selected + [c]], y, folds, scoring), c)
-                  for c in remaining]
+        scores = []
+        for c in remaining:
+            columns = selected + [c]
+            if score_subset is None:
+                score = cross_val_score(make_model, X[columns], y, folds, scoring)
+            else:
+                score = score_subset(columns)
+            scores.append((score, c))
         # tie-break deterministik: skor tertinggi, lalu urutan kolom asli
         score, feat = max(scores, key=lambda t: (t[0], -list(X.columns).index(t[1])))
         if score <= best + tol:

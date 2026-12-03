@@ -232,7 +232,7 @@ class NaiveBayes(BaseModel):
         k = len(self.classes_)
         if C.shape != (k, k):
             raise ValueError(f"cost_matrix harus berukuran ({k}, {k})")
-        expected_cost = self.predict_proba(X) @ C   # (n, k)
+        expected_cost = np.einsum("ni,ij->nj", self.predict_proba(X), C)
         return self.classes_[np.argmin(expected_cost, axis=1)]
 
     def predict_with_threshold(self, X: ArrayLike, threshold: float = 0.5,

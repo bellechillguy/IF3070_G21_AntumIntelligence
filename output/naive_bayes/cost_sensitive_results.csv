@@ -1,4 +1,4 @@
 strategi,threshold,TP,FP,FN,TN,total_cost,cost/sampel,accuracy,precision,recall
-Default (argmax posterior),0.5,753,56,53,743,165,0.1028,0.9321,0.9308,0.9342
-Bayes minimum risk (teoretis),0.667,740,44,66,755,154,0.096,0.9315,0.9439,0.9181
-Threshold empiris (OOF train),0.71,738,44,68,755,156,0.0972,0.9302,0.9437,0.9156
+Default (argmax posterior),0.5,755,55,51,744,157,0.0978,0.934,0.9321,0.9367
+Bayes minimum risk (teoretis),0.333,762,70,44,729,158,0.0984,0.929,0.9159,0.9454
+Threshold empiris (OOF train),0.26,767,76,39,723,154,0.096,0.9283,0.9098,0.9516

@@ -1,0 +1,20 @@
+{
+  "config": {
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 2,
+    "confidence_factor": 0.25,
+    "min_information_gain": 0.01,
+    "pruning": true,
+    "mdl_correction": true,
+    "smoothing": 3.0,
+    "feature_fraction": 0.25,
+    "phishing_weight": 1.0,
+    "engineered": false,
+    "subtree_raising": false
+  },
+  "decision_threshold": 0.25,
+  "ccp_alpha": 0.004,
+  "seed": 42,
+  "primary_metric": "roc_auc"
+}
