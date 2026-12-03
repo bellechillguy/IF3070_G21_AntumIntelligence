@@ -2,7 +2,7 @@
  "meta": {
   "format_version": 1,
   "class": "src.dtl.c45.C45",
-  "saved_at": "2026-12-03T13:48:22+00:00"
+  "saved_at": "2026-12-03T14:03:39+00:00"
  },
  "model": {
   "__object__": "src.dtl.c45.C45",
@@ -1114,7 +1114,7 @@
                                                   ]
                                                  },
                                                  "feature": 74,
-                                                 "threshold": 0.019069761802470303,
+                                                 "threshold": 0.0190697618024703,
                                                  "children": {
                                                   "__dict_items__": [
                                                    [
@@ -2374,7 +2374,7 @@
                                                                                       ]
                                                                                      },
                                                                                      "feature": 68,
-                                                                                     "threshold": 0.05236496542129,
+                                                                                     "threshold": 0.052364965421289954,
                                                                                      "children": {
                                                                                       "__dict_items__": [
                                                                                        [
@@ -2506,7 +2506,7 @@
                                                                                       ]
                                                                                      },
                                                                                      "feature": 77,
-                                                                                     "threshold": 98.87436508712949,
+                                                                                     "threshold": 98.8743650871295,
                                                                                      "children": {
                                                                                       "__dict_items__": [
                                                                                        [
@@ -3636,7 +3636,7 @@
                                                                                 ]
                                                                                },
                                                                                "feature": 75,
-                                                                               "threshold": 0.2962032742183439,
+                                                                               "threshold": 0.29620327421834386,
                                                                                "children": {
                                                                                 "__dict_items__": [
                                                                                  [
@@ -4020,7 +4020,7 @@
                                                               ]
                                                              },
                                                              "feature": 75,
-                                                             "threshold": 0.329658867507005,
+                                                             "threshold": 0.32965886750700496,
                                                              "children": {
                                                               "__dict_items__": [
                                                                [
@@ -4974,7 +4974,7 @@
                     ]
                    },
                    "feature": 68,
-                   "threshold": 0.014839309598563583,
+                   "threshold": 0.0148393095985635,
                    "children": {
                     "__dict_items__": [
                      [
@@ -5920,7 +5920,7 @@
                                       ]
                                      },
                                      "feature": 69,
-                                     "threshold": 0.008435823234448811,
+                                     "threshold": 0.0084358232344488,
                                      "children": {
                                       "__dict_items__": [
                                        [
@@ -6466,7 +6466,7 @@
                                                                                       ]
                                                                                      },
                                                                                      "feature": 74,
-                                                                                     "threshold": 0.985383324870844,
+                                                                                     "threshold": 0.9853833248708441,
                                                                                      "children": {
                                                                                       "__dict_items__": [
                                                                                        [
@@ -6920,7 +6920,7 @@
                                                                                                   ]
                                                                                                  },
                                                                                                  "feature": 75,
-                                                                                                 "threshold": 0.22721297202307997,
+                                                                                                 "threshold": 0.22721297202307994,
                                                                                                  "children": {
                                                                                                   "__dict_items__": [
                                                                                                    [
@@ -9076,7 +9076,7 @@
                           ]
                          },
                          "feature": 69,
-                         "threshold": 0.06776680340352834,
+                         "threshold": 0.06776680340352831,
                          "children": {
                           "__dict_items__": [
                            [
@@ -9358,7 +9358,7 @@
                                                                           ]
                                                                          },
                                                                          "feature": 69,
-                                                                         "threshold": 0.04109377705797966,
+                                                                         "threshold": 0.04109377705797965,
                                                                          "children": {
                                                                           "__dict_items__": [
                                                                            [
@@ -10688,7 +10688,7 @@
                                                                                 ]
                                                                                },
                                                                                "feature": 68,
-                                                                               "threshold": 0.021465380478963743,
+                                                                               "threshold": 0.0214653804789637,
                                                                                "children": {
                                                                                 "__dict_items__": [
                                                                                  [

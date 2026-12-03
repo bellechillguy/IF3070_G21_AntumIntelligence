@@ -1,0 +1,70 @@
+,f_score
+numeric__reaksi,35995.45702178234
+numeric__ketenangan,9382.58040735745
+numeric__potensi,7769.024393951457
+numeric__gaji,6117.705972745718
+numeric__lompatan,5397.924628009492
+numeric__kekuatan_tembakan,4630.074265111467
+numeric__visi,4408.012162665681
+numeric__umpan_pendek,4354.176349130935
+numeric__umpan_panjang,4237.249752956281
+numeric__klausul_pelepasan,3601.337479939642
+numeric__nilai_pasar,3408.2491753988065
+numeric__kontrol_bola,2869.7187962178537
+numeric__usia,2365.7700860115056
+numeric__lengkung_bola,2304.0083733634283
+numeric__stamina,2068.8962728987035
+numeric__umpan_silang,2015.5133635743582
+numeric__agresivitas,1998.6870213289026
+numeric__skill_dribel,1853.7196932854865
+numeric__tembakan_jarak_jauh,1784.4886939500432
+numeric__kekuatan,1626.0139859000262
+numeric__akurasi_tendangan_bebas,1613.6220247778233
+numeric__tendangan_voli,1556.1625932069626
+numeric__posisi_mental,1500.8136274825608
+numeric__akurasi_sundulan,1422.6626351010168
+numeric__penyelesaian,1286.0264294942076
+numeric__penalti,1229.6753521013427
+numeric__kesadaran_menjaga,1204.152721724749
+numeric__intersepsi,1159.10133467339
+numeric__kelincahan,931.8562532227573
+numeric__tekel_berdiri,910.1048221669483
+numeric__tekel_meluncur,762.0330651480858
+numeric__kecepatan_sprint,603.290270943054
+numeric__akselerasi,574.6370837985897
+numeric__gerakan_skill,487.9076368394412
+numeric__reputasi_internasional,478.30337273243674
+numeric__level_liga,376.99628057311696
+numeric__keseimbangan,298.7427036721383
+categorical__tipe_badan_Unik,292.8284863380424
+numeric__berat_kg,144.0518173120416
+numeric__kaki_lemah,127.38976544372066
+categorical__posisi_utama_Kiper,58.405083194049126
+categorical__tipe_badan_Kurus (170-185),38.12833582417451
+categorical__kaki_dominan_Kiri,28.271259684315027
+categorical__kaki_dominan_Kanan,28.27125968431276
+categorical__tipe_badan_Kekar (185+),25.088522581880238
+categorical__posisi_utama_Gelandang Bertahan,24.18918095896132
+categorical__tipe_badan_Kekar (170-185),23.432319308488676
+numeric__tinggi_cm,18.25494911896992
+categorical__posisi_utama_Bek Tengah,15.182793068846067
+categorical__posisi_utama_Gelandang Kanan,13.596217375895325
+categorical__tipe_badan_Kurus (170-),13.578312081832252
+categorical__posisi_utama_Gelandang Tengah,7.938598901203938
+categorical__posisi_utama_Penyerang Sayap Kanan,4.954697805912488
+numeric__kiper_menendang,4.173773945574076
+numeric__kiper_menyelam,3.301462673780549
+numeric__kiper_menangkap,3.2977869022431094
+categorical__tipe_badan_Normal (185+),3.053441060231201
+numeric__kiper_posisi,1.364470541522494
+numeric__kiper_refleks,1.3513159906840164
+categorical__posisi_utama_Penyerang Tengah,1.2659535168859166
+categorical__posisi_utama_Gelandang Kiri,1.11490381514995
+categorical__posisi_utama_Gelandang Serang,0.8726012100677882
+categorical__tipe_badan_Normal (170-185),0.551405525875245
+categorical__posisi_utama_Bek Kanan,0.3944617509700333
+categorical__tipe_badan_Normal (170-),0.35849158648574836
+categorical__posisi_utama_Penyerang Sayap Kiri,0.1926417444997142
+categorical__tipe_badan_Kurus (185+),0.17964825175762325
+categorical__tipe_badan_Kekar (170-),0.1480782236671688
+categorical__posisi_utama_Bek Kiri,0.01201373343455993
