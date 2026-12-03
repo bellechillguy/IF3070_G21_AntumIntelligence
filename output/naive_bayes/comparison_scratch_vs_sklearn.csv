@@ -1,10 +1,10 @@
 model,impl,accuracy,precision,recall,f1,roc_auc,fit_ms
-Gaussian NB (log1p + imputasi),scratch,0.7794,0.9094,0.6228,0.7393,0.9195,6.4352
-Gaussian NB (log1p + imputasi),sklearn,0.7794,0.9094,0.6228,0.7393,0.9195,6.036
-Mixed NB (NaN dimarginalkan),scratch,0.828,0.9064,0.7333,0.8107,0.931,13.335
-Categorical NB (semua fitur),scratch,0.8978,0.9105,0.8834,0.8967,0.9632,13.7348
-Categorical NB (semua fitur),sklearn,0.8978,0.9105,0.8834,0.8967,0.9632,9.845
-Categorical NB (22 fitur terpilih),scratch,0.9346,0.9333,0.9367,0.935,0.9804,4.0269
-Categorical NB (22 fitur terpilih),sklearn,0.9346,0.9333,0.9367,0.935,0.9804,3.7999
-"Categorical NB (22 fitur, input imputasi median kelompok)",scratch,0.9333,0.932,0.9355,0.9337,0.9804,6.7167
-"Categorical NB final (22 fitur, nan_strategy='keep')",scratch,0.934,0.9321,0.9367,0.9344,0.9804,7.0031
+Gaussian NB (log1p + imputasi),scratch,0.7794,0.9094,0.6228,0.7393,0.9195,5.4622
+Gaussian NB (log1p + imputasi),sklearn,0.7794,0.9094,0.6228,0.7393,0.9195,5.832
+Mixed NB (NaN dimarginalkan),scratch,0.828,0.9064,0.7333,0.8107,0.931,12.9087
+Categorical NB (semua fitur),scratch,0.8978,0.9105,0.8834,0.8967,0.9632,14.2667
+Categorical NB (semua fitur),sklearn,0.8978,0.9105,0.8834,0.8967,0.9632,10.2589
+Categorical NB (22 fitur terpilih),scratch,0.9346,0.9333,0.9367,0.935,0.9804,3.9771
+Categorical NB (22 fitur terpilih),sklearn,0.9346,0.9333,0.9367,0.935,0.9804,3.849
+"Categorical NB (22 fitur, input imputasi median kelompok)",scratch,0.9333,0.932,0.9355,0.9337,0.9804,7.4651
+"Categorical NB final (22 fitur, nan_strategy='keep')",scratch,0.934,0.9321,0.9367,0.9344,0.9804,6.9261
