@@ -1,7 +1,6 @@
 """
 Unit test Naive Bayes from scratch dan utilitas save/load.
-Jalankan dari root repository:  python3 -m pytest src/naive_bayes/test_naive_bayes.py -q
-atau: python3 src/naive_bayes/test_naive_bayes.py
+Jalankan dari root repository:  python3 -m src.naive_bayes.test_naive_bayes
 """
 import os
 import sys
