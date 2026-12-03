@@ -24,8 +24,8 @@ model = CategoricalNaiveBayes(alpha=0.5).fit(disc.transform(X_train), y_train)
 pred = model.predict(disc.transform(X_test))                       # test hanya di-transform
 proba = model.predict_proba(disc.transform(X_test))
 
-# cost-sensitive: FP 2x lebih mahal dari FN  (baris = aktual, kolom = prediksi)
-pred_cs = model.predict_cost_sensitive(disc.transform(X_test), [[0, 2], [1, 0]])
+# Cost-sensitive: satu FN berbiaya dua kali satu FP (baris aktual, kolom prediksi)
+pred_cs = model.predict_cost_sensitive(disc.transform(X_test), [[0, 1], [2, 0]])
 
 model.save("output/models/nb.pkl")            # atau .json
 model = CategoricalNaiveBayes.load("output/models/nb.pkl")

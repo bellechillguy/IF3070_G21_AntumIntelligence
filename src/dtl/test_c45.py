@@ -17,6 +17,18 @@ from src.dtl.c45 import (
 
 
 class TestC45(unittest.TestCase):
+    def test_phishing_cost_counts_a_missed_url_twice(self):
+        from src.dtl.experiment import BAYES_THRESHOLD, THRESHOLDS, classification
+
+        y = np.array([1, 1, 0])
+        probabilities = np.array([0.4, 0.1, 0.4])
+        default = classification(y, probabilities, 0.5)
+        self.assertEqual((default['fn'], default['fp'], default['cost']), (2, 0, 4))
+        self.assertAlmostEqual(BAYES_THRESHOLD, 1 / 3)
+        self.assertIn(BAYES_THRESHOLD, THRESHOLDS)
+        adjusted = classification(y, probabilities, BAYES_THRESHOLD)
+        self.assertEqual((adjusted['fn'], adjusted['fp'], adjusted['cost']), (1, 1, 3))
+
     def test_reuse_completed_study(self):
         import pandas as pd
         from src.dtl import experiment

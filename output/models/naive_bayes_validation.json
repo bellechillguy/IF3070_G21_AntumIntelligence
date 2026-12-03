@@ -2,7 +2,7 @@
  "meta": {
   "format_version": 1,
   "class": "src.naive_bayes.naive_bayes.CategoricalNaiveBayes",
-  "saved_at": "2026-12-02T10:04:00+00:00"
+  "saved_at": "2026-12-03T05:04:38+00:00"
  },
  "model": {
   "__object__": "src.naive_bayes.naive_bayes.CategoricalNaiveBayes",

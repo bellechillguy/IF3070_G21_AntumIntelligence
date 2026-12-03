@@ -2,9 +2,10 @@ import numpy as np
 import pickle
 
 class KNNClassifier:
-    def __init__(self, k=5, metric="euclidean"):
+    def __init__(self, k=5, metric="euclidean", p=2):
         self.k = k
         self.metric = metric
+        self.p = p
         self.x_train = None
         self.y_train = None
 
@@ -18,8 +19,13 @@ class KNNClassifier:
             return np.sqrt(np.sum((self.x_train-x_test)**2, axis=1))
         elif self.metric == "manhattan":
             return np.sum(np.abs(self.x_train-x_test), axis=1)
+        elif self.metric == "minkowski":
+            if not np.isfinite(self.p) or self.p < 1:
+                raise ValueError("p untuk Minkowski harus berhingga dan minimal 1")
+            selisih = np.abs(self.x_train.astype(float, copy=False) - x_test)
+            return np.sum(selisih ** self.p, axis=1) ** (1 / self.p)
         else:
-            raise ValueError("Metric harus 'euclidean' atau 'manhattan")
+            raise ValueError("Metric harus 'euclidean', 'manhattan', atau 'minkowski'")
 
     def _nearest_index(self, x):
         sorted_index = np.argsort(self._calculate_distances(x))
@@ -64,12 +70,3 @@ class KNNClassifier:
 
         return np.array(prob_result)
 
-    def save(self, path):
-        with open(path, "wb") as file:
-            pickle.dump(self, file)
-
-    @staticmethod
-    def load(path):
-        with open(path, "rb") as file:
-            return pickle.load(file)
-        

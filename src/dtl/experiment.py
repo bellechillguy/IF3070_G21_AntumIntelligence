@@ -23,8 +23,11 @@ from .phishing import ROOT, SENTINELS, feature_types, prepare, profile, read_dat
 SEED = 42
 OUT = ROOT / 'output' / 'dtl'
 SUBMISSION = ROOT / 'output' / 'submission' / 'phishing_url' / 'c45.csv'
-# Ambang teoretis 1/3 untuk probabilitas terkalibrasi (Elkan, 2001)
-THRESHOLDS = (0.2, 0.25, 0.3, 1 / 3, 0.375, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7)
+FP_COST = 1
+FN_COST = 2
+# Ambang teoretis untuk probabilitas terkalibrasi (Elkan, 2001)
+BAYES_THRESHOLD = FP_COST / (FP_COST + FN_COST)
+THRESHOLDS = (0.2, 0.25, 0.3, BAYES_THRESHOLD, 0.375, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8)
 # Kaggle pake ROC-AUC dari probabilitas phishing
 PRIMARY = 'roc_auc'
 
@@ -59,7 +62,7 @@ def classification(y, p, threshold):
     tn = len(y) - tp - fp - fn
     return dict(
         tn=tn, fp=fp, fn=fn, tp=tp,
-        cost=2 * fn + fp,
+        cost=FP_COST * fp + FN_COST * fn,
         accuracy=(tp + tn) / len(y),
         precision=tp / max(1, tp + fp),
         recall=tp / max(1, tp + fn),
@@ -182,7 +185,7 @@ def _fit_study(train, out, primary):
             for threshold in THRESHOLDS:
                 result = classification(y[dev], oof[dev], threshold)
                 cost_rows.append(dict(config=key_name, alpha=alpha, threshold=threshold, **result))
-                threshold_costs.append((result['cost'], abs(threshold - 1 / 3), threshold))
+                threshold_costs.append((result['cost'], abs(threshold - BAYES_THRESHOLD), threshold))
             best_t = min(threshold_costs)[2]
             cache[key] = dict(**means, metric_sd=sd, selection_score=rank, cost_threshold=best_t)
         stats = cache[key]
@@ -259,7 +262,7 @@ def _fit_study(train, out, primary):
     for name, cfg, a in [('baseline', base, None), ('optimized', best, None), ('sklearn', library, alpha)]:
         x = matrices[cfg.engineered]
         p, stats = fit_predict(cfg, x.iloc[dev], y[dev], x.iloc[holdout], a)
-        for t in dict.fromkeys([0.5, 1 / 3, threshold] if name == 'optimized' else [0.5]):
+        for t in dict.fromkeys([0.5, BAYES_THRESHOLD, threshold] if name == 'optimized' else [0.5]):
             hold.append(dict(model=name, threshold=t, **metrics(y[holdout], p, t), **stats))
 
     pd.DataFrame(rows).to_csv(out / 'validation.csv', index=False)

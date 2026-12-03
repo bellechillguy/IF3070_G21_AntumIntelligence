@@ -46,15 +46,7 @@ Threshold 0,5 untuk accuracy dan F1. Pembanding sklearn memakai entropy dan impu
 
 ### Cost-sensitive classification
 
-Biaya = `2 * FN + FP`.
-
-| Threshold | FN | FP | Biaya holdout |
-|---|---:|---:|---:|
-| 0,50 | 76 | 38 | 190 |
-| 1/3 | 62 | 58 | 182 |
-| 0,25 | 50 | 70 | 170 |
-
-Threshold 0,25 dipilih dari validasi. Submission tetap memakai `predict_proba()` kelas phishing.
+Biaya dihitung sebagai `2 × FN + FP`. Untuk probabilitas terkalibrasi, threshold teoretisnya adalah `1/3`. Threshold empiris meminimalkan biaya pada prediksi out-of-fold data latih. Kedua threshold dibandingkan dengan threshold 0,5 pada holdout yang sama. Submission memakai probabilitas phishing dari `predict_proba()`.
 
 ## Output
 

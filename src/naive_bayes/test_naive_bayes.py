@@ -77,9 +77,15 @@ def test_cost_sensitive_setara_threshold():
     from sklearn.datasets import load_breast_cancer
     X, y = load_breast_cancer(return_X_y=True)
     m = GaussianNaiveBayes().fit(X, y)
-    C = [[0, 2], [1, 0]]  # FP = 2, FN = 1
-    assert np.array_equal(m.predict_cost_sensitive(X, C), m.predict_with_threshold(X, 2 / 3))
-    assert m.predict_cost_sensitive(X, C).sum() <= m.predict(X).sum()  # lebih jarang memprediksi positif
+    phishing_cost = [[0, 1], [2, 0]]
+    alerts = m.predict_cost_sensitive(X, phishing_cost)
+    assert np.array_equal(alerts, m.predict_with_threshold(X, 1 / 3))
+    assert alerts.sum() >= m.predict(X).sum()
+
+    reversed_cost = [[0, 2], [1, 0]]
+    fewer_alerts = m.predict_cost_sensitive(X, reversed_cost)
+    assert np.array_equal(fewer_alerts, m.predict_with_threshold(X, 2 / 3))
+    assert fewer_alerts.sum() <= m.predict(X).sum()
 
 
 def test_save_load_pickle_dan_json():
